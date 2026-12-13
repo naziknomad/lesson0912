@@ -17,16 +17,14 @@ type HelloResponse = {
   time: string
 }
 
-const stack = ['Vite', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Cloudflare Workers']
-
 export default function App() {
   const [name, setName] = useState('')
+  const [clicks, setClicks] = useState(0)
   const [data, setData] = useState<HelloResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function callApi(e: React.FormEvent) {
-    e.preventDefault()
+  async function callWorker() {
     setLoading(true)
     setError(null)
     try {
@@ -41,37 +39,61 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-xl flex-col justify-center gap-6 p-6">
+    <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-6 px-6 py-10">
       <div className="flex flex-wrap gap-2">
-        {stack.map((item) => (
-          <Badge key={item} variant="secondary">
-            {item}
-          </Badge>
-        ))}
+        <Badge>Vite</Badge>
+        <Badge variant="secondary">React</Badge>
+        <Badge variant="outline">shadcn/ui</Badge>
+        <Badge variant="outline">Cloudflare</Badge>
       </div>
 
-      <Card>
+      <header className="flex flex-col gap-3">
+        <h1 className="text-5xl font-semibold tracking-tight">Demo проект</h1>
+        <p className="text-xl text-muted-foreground">
+          Vite + React + shadcn/ui, запускается через Cloudflare Vite plugin.
+        </p>
+      </header>
+
+      <Card className="rounded-3xl">
         <CardHeader>
-          <CardTitle>Vite + React + shadcn/ui + Cloudflare</CardTitle>
-          <CardDescription>
-            Форма вызывает Worker по адресу <code>/api/hello</code>.
+          <CardTitle className="text-lg">Компоненты shadcn/ui</CardTitle>
+          <CardDescription className="text-base">
+            Кнопка, input и состояние React
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <form onSubmit={callApi} className="flex gap-2">
-            <Input
-              placeholder="Ваше имя"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Загрузка…' : 'Отправить'}
-            </Button>
-          </form>
+        <CardContent className="flex flex-col items-start gap-4">
+          <Input
+            className="h-11 w-full rounded-full px-4"
+            placeholder="Ваше имя"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <p>Привет, {name.trim() || 'незнакомец'}!</p>
+          <Button size="lg" onClick={() => setClicks((c) => c + 1)}>
+            Нажатий: {clicks}
+          </Button>
+        </CardContent>
+      </Card>
 
+      <Card className="rounded-3xl">
+        <CardHeader>
+          <CardTitle className="text-lg">Cloudflare Worker</CardTitle>
+          <CardDescription className="text-base">
+            Запрос к <code>/api/hello</code> обрабатывает worker/index.ts
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-start gap-4">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={callWorker}
+            disabled={loading}
+          >
+            {loading ? 'Загрузка…' : 'Вызвать Worker'}
+          </Button>
           {error && <p className="text-sm text-destructive">Ошибка: {error}</p>}
           {data && (
-            <pre className="rounded-md bg-muted p-3 text-sm">
+            <pre className="w-full rounded-xl bg-muted p-3 text-sm">
               {JSON.stringify(data, null, 2)}
             </pre>
           )}
