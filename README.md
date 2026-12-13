@@ -1,6 +1,21 @@
-# lesson0912
+# Дашборд склада: магазин электроники «Электромир»
 
-Демо: Vite + React + TypeScript + Tailwind CSS v4 + shadcn/ui + Cloudflare Workers (`@cloudflare/vite-plugin`).
+Домашнее задание. Vite + React + TypeScript + Tailwind CSS v4 + shadcn/ui + Cloudflare Workers (`@cloudflare/vite-plugin`).
+
+## Что есть на дашборде
+
+- Карточки KPI: число товаров, стоимость склада, позиции к дозаказу, залежавшиеся товары
+- График прихода и расхода за 30 дней (recharts через shadcn `chart`)
+- Список «Нужно заказать» с рекомендуемым количеством
+- Список залежавшихся товаров (60+ дней без продаж) и размер замороженных денег
+- Таблица остатков: поиск, фильтры по категории и статусу
+
+## API (Cloudflare Worker)
+
+- `GET /api/inventory` — список товаров
+- `GET /api/movements?days=30` — приход и расход по дням (1–90 дней)
+
+Данные демонстрационные, лежат в `worker/data.ts`.
 
 ## Команды
 
@@ -14,9 +29,8 @@ npm run deploy   # деплой через cf (нужна авторизация
 
 ## Структура
 
-- `src/` — React-приложение, `src/components/ui/` — компоненты shadcn/ui
-- `worker/index.ts` — Worker, эндпоинт `GET /api/hello?name=...`
+- `src/` — React-приложение; `src/components/dashboard/` — блоки дашборда; `src/components/ui/` — shadcn/ui
+- `worker/` — Worker и демо-данные
+- `shared/types.ts` — типы, общие для Worker и фронтенда
 - `cloudflare.config.ts` — конфигурация Cloudflare (плагин v2 не читает `wrangler.jsonc`)
 - `.cloudflare/` — сгенерированные типы и результат сборки (в .gitignore)
-
-Новые компоненты shadcn: `npx shadcn@latest add <name>`.

@@ -1,104 +1,60 @@
-import { useState } from 'react'
-
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-
-type HelloResponse = {
-  message: string
-  runtime: string
-  time: string
-}
+import { ReorderList, StaleList } from '@/components/dashboard/attention-lists'
+import { InventoryTable } from '@/components/dashboard/inventory-table'
+import { KpiCards } from '@/components/dashboard/kpi-cards'
+import { MovementsChart } from '@/components/dashboard/movements-chart'
+import { subtitleColor } from '@/components/dashboard/styles'
+import { useFetch } from '@/hooks/use-fetch'
+import type { InventoryResponse, MovementsResponse } from '../shared/types'
 
 export default function App() {
-  const [name, setName] = useState('')
-  const [clicks, setClicks] = useState(0)
-  const [data, setData] = useState<HelloResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const inventory = useFetch<InventoryResponse>('/api/inventory')
+  const movements = useFetch<MovementsResponse>('/api/movements?days=30')
 
-  async function callWorker() {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await fetch(`/api/hello?name=${encodeURIComponent(name)}`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      setData(await res.json())
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error')
-    } finally {
-      setLoading(false)
-    }
+  if (inventory.status === 'error' || movements.status === 'error') {
+    const message = inventory.status === 'error' ? inventory.error : movements.status === 'error' ? movements.error : ''
+    return (
+      <main className="mx-auto flex min-h-svh max-w-6xl items-center justify-center p-6">
+        <p className="text-destructive">Не удалось загрузить данные: {message}</p>
+      </main>
+    )
   }
 
-  return (
-    <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-6 px-6 py-10">
-      <div className="flex flex-wrap gap-2">
-        <Badge>Vite</Badge>
-        <Badge variant="secondary">React</Badge>
-        <Badge variant="outline">shadcn/ui</Badge>
-        <Badge variant="outline">Cloudflare</Badge>
-      </div>
+  if (inventory.status === 'loading' || movements.status === 'loading') {
+    return (
+      <main className="mx-auto flex min-h-svh max-w-6xl items-center justify-center p-6">
+        <p className="text-muted-foreground">Загрузка данных склада…</p>
+      </main>
+    )
+  }
 
-      <header className="flex flex-col gap-3">
-        <h1 className="text-5xl font-semibold tracking-tight">Demo проект</h1>
-        <p className="text-xl text-muted-foreground">
-          Vite + React + shadcn/ui, запускается через Cloudflare Vite plugin.
+  const { store, generatedAt, products } = inventory.data
+
+  return (
+    <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 px-6 py-8">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Склад · {store}</h1>
+        <p className={`font-medium ${subtitleColor}`}>Магазин электроники и гаджетов</p>
+        <p className="text-sm text-muted-foreground">
+          Данные на{' '}
+          {new Date(generatedAt).toLocaleString('ru-RU', { dateStyle: 'long', timeStyle: 'short' })}
         </p>
       </header>
 
-      <Card className="rounded-3xl">
-        <CardHeader>
-          <CardTitle className="text-lg">Компоненты shadcn/ui</CardTitle>
-          <CardDescription className="text-base">
-            Кнопка, input и состояние React
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-start gap-4">
-          <Input
-            className="h-11 w-full rounded-full px-4"
-            placeholder="Ваше имя"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <p>Привет, {name.trim() || 'незнакомец'}!</p>
-          <Button size="lg" onClick={() => setClicks((c) => c + 1)}>
-            Нажатий: {clicks}
-          </Button>
-        </CardContent>
-      </Card>
+      <KpiCards products={products} />
 
-      <Card className="rounded-3xl">
-        <CardHeader>
-          <CardTitle className="text-lg">Cloudflare Worker</CardTitle>
-          <CardDescription className="text-base">
-            Запрос к <code>/api/hello</code> обрабатывает worker/index.ts
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-start gap-4">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={callWorker}
-            disabled={loading}
-          >
-            {loading ? 'Загрузка…' : 'Вызвать Worker'}
-          </Button>
-          {error && <p className="text-sm text-destructive">Ошибка: {error}</p>}
-          {data && (
-            <pre className="w-full rounded-xl bg-muted p-3 text-sm">
-              {JSON.stringify(data, null, 2)}
-            </pre>
-          )}
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <MovementsChart movements={movements.data.movements} />
+        </div>
+        <ReorderList products={products} />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <InventoryTable products={products} />
+        </div>
+        <StaleList products={products} />
+      </div>
     </main>
   )
 }
