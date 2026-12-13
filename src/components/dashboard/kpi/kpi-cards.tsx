@@ -1,11 +1,32 @@
+import type { Product } from '@shared/types'
 import { AlertTriangleIcon, BoxesIcon, HourglassIcon, WalletIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getKpis, num, money } from '@/lib/inventory'
-import type { Product } from '../../../shared/types'
+import { getKpis, money, num } from '@/lib/inventory'
 
-function Kpi({
+// Цвета карточек: text — для названия, chip — для плашки с иконкой
+const tones = {
+  sky: {
+    text: 'text-sky-600 dark:text-sky-400',
+    chip: 'bg-sky-100 text-sky-600 dark:bg-sky-950 dark:text-sky-400',
+  },
+  emerald: {
+    text: 'text-emerald-600 dark:text-emerald-400',
+    chip: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400',
+  },
+  amber: {
+    text: 'text-amber-600 dark:text-amber-400',
+    chip: 'bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400',
+  },
+  violet: {
+    text: 'text-violet-600 dark:text-violet-400',
+    chip: 'bg-violet-100 text-violet-600 dark:bg-violet-950 dark:text-violet-400',
+  },
+}
+
+/** Одна карточка с показателем: название с иконкой, крупное значение, пояснение. */
+function KpiCard({
   title,
   value,
   hint,
@@ -16,15 +37,15 @@ function Kpi({
   value: string
   hint: string
   icon: ReactNode
-  /** Классы цвета для названия и иконки */
-  tone: { text: string; chip: string }
+  tone: keyof typeof tones
 }) {
+  const { text, chip } = tones[tone]
   return (
     <Card size="sm">
       <CardHeader>
-        <CardDescription className={`flex items-center justify-between font-medium ${tone.text}`}>
+        <CardDescription className={`flex items-center justify-between font-medium ${text}`}>
           {title}
-          <span className={`flex size-8 items-center justify-center rounded-lg [&>svg]:size-4 ${tone.chip}`}>
+          <span className={`flex size-8 items-center justify-center rounded-lg [&>svg]:size-4 ${chip}`}>
             {icon}
           </span>
         </CardDescription>
@@ -35,37 +56,39 @@ function Kpi({
   )
 }
 
+/** Ряд из четырёх KPI-карточек. */
 export function KpiCards({ products }: { products: Product[] }) {
   const k = getKpis(products)
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Kpi
+      <KpiCard
         title="Товаров на складе"
         value={`${num.format(k.units)} шт.`}
         hint={`${k.skuCount} позиций (SKU)`}
         icon={<BoxesIcon />}
-        tone={{ text: 'text-sky-600 dark:text-sky-400', chip: 'bg-sky-100 text-sky-600 dark:bg-sky-950 dark:text-sky-400' }}
+        tone="sky"
       />
-      <Kpi
+      <KpiCard
         title="Стоимость склада"
         value={money.format(k.costValue)}
         hint={`В рознице: ${money.format(k.retailValue)}`}
         icon={<WalletIcon />}
-        tone={{ text: 'text-emerald-600 dark:text-emerald-400', chip: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400' }}
+        tone="emerald"
       />
-      <Kpi
+      <KpiCard
         title="Нужен дозаказ"
         value={`${k.lowCount + k.outCount} поз.`}
         hint={`${k.outCount} нет в наличии, ${k.lowCount} заканчиваются`}
         icon={<AlertTriangleIcon />}
-        tone={{ text: 'text-amber-600 dark:text-amber-400', chip: 'bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400' }}
+        tone="amber"
       />
-      <Kpi
+      <KpiCard
         title="Залежавшиеся"
         value={`${k.staleCount} поз.`}
         hint={`${money.format(k.staleValue)} заморожено`}
         icon={<HourglassIcon />}
-        tone={{ text: 'text-violet-600 dark:text-violet-400', chip: 'bg-violet-100 text-violet-600 dark:bg-violet-950 dark:text-violet-400' }}
+        tone="violet"
       />
     </div>
   )

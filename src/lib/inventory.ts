@@ -1,6 +1,12 @@
-import type { Product } from '../../shared/types'
+import type { Product } from '@shared/types'
 
 export type StockStatus = 'out' | 'low' | 'ok'
+
+export const statusLabel: Record<StockStatus, string> = {
+  out: 'Нет в наличии',
+  low: 'Мало',
+  ok: 'В наличии',
+}
 
 /** Товар считается залежавшимся, если не продавался столько дней. */
 export const STALE_AFTER_DAYS = 60
