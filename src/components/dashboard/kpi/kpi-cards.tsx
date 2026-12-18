@@ -79,7 +79,7 @@ export function KpiCards({ products }: { products: Product[] }) {
       <KpiCard
         title="Нужен дозаказ"
         value={`${k.lowCount + k.outCount} поз.`}
-        hint={`${k.outCount} нет в наличии, ${k.lowCount} заканчиваются`}
+        hint={`${k.outCount} отсутствуют, ${k.lowCount} заканчиваются`}
         icon={<AlertTriangleIcon />}
         tone="amber"
       />

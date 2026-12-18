@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { money, num, type StockStatus, statusLabel, stockStatus } from '@/lib/inventory'
 
-const badgeVariant = { out: 'destructive', low: 'secondary', ok: 'outline' } as const
+const badgeVariant = { out: 'destructive', low: 'warning', ok: 'success' } as const
 
 // Цвет числа остатка: красный — нет, оранжевый — мало
 const stockColor: Record<StockStatus, string> = {
