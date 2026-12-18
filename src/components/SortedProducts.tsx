@@ -3,10 +3,14 @@ import { useState } from 'react'
 
 import { ProductRow } from '@/components/ProductRow'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 export function SortedProducts({ products }: { products: Product[] }) {
   // Какая сортировка выбрана: по названию или по остатку
   const [sortBy, setSortBy] = useState<'name' | 'stock'>('name')
+
+  // useState со строкой: то, что напечатано в поиске
+  const [search, setSearch] = useState('')
 
   // Остатки всех товаров: артикул -> количество.
   // Они хранятся здесь, у родителя, чтобы сортировка видела текущие числа.
@@ -19,8 +23,11 @@ export function SortedProducts({ products }: { products: Product[] }) {
     console.log(product.name, next)
   }
 
-  // Копируем массив, чтобы не менять исходный
-  const sorted = [...products].sort((a, b) =>
+  // Оставляем товары, в названии которых есть строка поиска
+  const found = products.filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()))
+
+  // filter уже вернул новый массив, поэтому сортировка не меняет исходный
+  const sorted = found.sort((a, b) =>
     sortBy === 'name' ? a.name.localeCompare(b.name) : stocks[a.sku] - stocks[b.sku],
   )
 
@@ -43,6 +50,13 @@ export function SortedProducts({ products }: { products: Product[] }) {
           </Button>
         </div>
       </div>
+      <Input
+        className="mb-2"
+        placeholder="Поиск по названию"
+        aria-label="Поиск по названию"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
       <ul className="max-h-96 divide-y overflow-y-auto">
         {sorted.map((product) => (
           <ProductRow
@@ -52,6 +66,7 @@ export function SortedProducts({ products }: { products: Product[] }) {
             onStockChange={(next) => changeStock(product, next)}
           />
         ))}
+        {sorted.length === 0 && <li className="py-2 text-muted-foreground">Ничего не найдено</li>}
       </ul>
     </section>
   )
