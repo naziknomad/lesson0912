@@ -1,17 +1,18 @@
 import type { Product } from '@shared/types'
-import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
-export function ProductRow({ product }: { product: Product }) {
-  // useState запоминает остаток и перерисовывает строку при изменении
-  const [stock, setStock] = useState(product.stock)
-
-  function changeStock(next: number) {
-    setStock(next)
-    console.log(product.name, next)
-  }
+export function ProductRow({
+  product,
+  stock,
+  onStockChange,
+}: {
+  product: Product
+  /** Текущий остаток, хранится у родителя */
+  stock: number
+  onStockChange: (next: number) => void
+}) {
 
   return (
     <li className="flex items-center justify-between gap-3 py-2">
@@ -24,20 +25,28 @@ export function ProductRow({ product }: { product: Product }) {
         <span className="tabular-nums">{stock} шт.</span>
         <Button
           variant="outline"
-          size="icon-sm"
-          aria-label={`Уменьшить остаток: ${product.name}`}
+          size="sm"
+          aria-label={`Уменьшить остаток на 1: ${product.name}`}
           disabled={stock === 0}
-          onClick={() => changeStock(stock - 1)}
+          onClick={() => onStockChange(stock - 1)}
         >
-          −
+          −1
         </Button>
         <Button
           variant="outline"
-          size="icon-sm"
-          aria-label={`Увеличить остаток: ${product.name}`}
-          onClick={() => changeStock(stock + 1)}
+          size="sm"
+          aria-label={`Увеличить остаток на 1: ${product.name}`}
+          onClick={() => onStockChange(stock + 1)}
         >
-          +
+          +1
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Увеличить остаток на 2: ${product.name}`}
+          onClick={() => onStockChange(stock + 2)}
+        >
+          +2
         </Button>
       </div>
     </li>
